@@ -191,9 +191,11 @@ fn keep_index(tree: &Arc<RwLock<ArenaTree>>, complete: &AtomicBool, running: &At
                 break None;
             }
             if now >= check_settings_at {
-                let saved = config::load_settings().search_index;
-                if saved != settings {
-                    break Some(saved);
+                let changed = config::load_settings_if_valid()
+                    .map(|saved| saved.search_index)
+                    .filter(|saved| saved != &settings);
+                if changed.is_some() {
+                    break changed;
                 }
                 check_settings_at = now + SETTINGS_POLL;
             }
